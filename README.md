@@ -19,7 +19,8 @@ flowchart TD
     A --> I[Local copy of the cleaned texts]
     H -. Verify matching text fingerprints .-> I
     I --> J[Multilingual E5 · 384 numbers per text]
-    J --> K[Local semantic search]
+    J --> K[ChromaDB · persistent cosine index]
+    K --> L[Local semantic search with rating filters]
 ```
 
 ## Results from the Olist snapshot
@@ -31,6 +32,17 @@ flowchart TD
 | Gold | Modeled 99,441 orders from 96,096 buyers. Recorded payments reconcile to R$16,008,872.12 across all statuses. | [Financial checks in cents](gold_counts.json) |
 | Review preparation | Retained 42,406 review records. Identical wording shares a single embedding. | [Review profile](review_profile.json) |
 | Local search | Generated 36,936 vectors and verified every text ID. | [Embedding checks](embedding_validation.json) |
+| ChromaDB | Reopened and verified 36,936 vectors, texts and rating counts representing 42,406 reviews. | [Storage checks](chroma_validation.json) |
+
+## Search customer feedback
+
+After [local setup](RUNBOOK.md#phase-3--search-with-chromadb), try the [search tool](review_store.py):
+
+```sh
+python review_store.py search "My order arrived late" --stars 1 --limit 3
+```
+
+The filter selects texts used by at least one one-star reviewer. The database stores the full rating distribution for each text, so different scores for identical wording are preserved.
 
 ## Design decisions
 
@@ -62,6 +74,6 @@ Both runs should report three orders, 4,600 delivered cents and one rejected inp
 
 ## Scope and data use
 
-This is a manually triggered historical snapshot. The cloud loaders create missing tables and validate existing ones. The permanent AWS role integration remains unresolved. The working ingestion path uses an expiring S3 link. Vector database indexing, automated incremental updates and a grounded chat application are future work.
+This is a manually triggered historical snapshot. The cloud loaders create missing tables and validate existing ones. The permanent AWS role integration remains unresolved. The working ingestion path uses an expiring S3 link. Automated incremental updates and a grounded chat application are future work.
 
 Source data comes from the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). Follow its license terms. Original records, local model weights, embeddings and credentials are excluded from Git. The small orders.csv file is synthetic.

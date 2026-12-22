@@ -1,5 +1,11 @@
 # CommerceMind AI change history
 
+## Phase 3 — Local ChromaDB search
+
+- Stored precomputed E5 vectors in a persistent collection. Stable text IDs allow interrupted imports to be repeated without appending duplicates.
+- Added one- to five-star filters with counts per text and a full read-back check. See the [runbook](RUNBOOK.md#phase-3--search-with-chromadb) for usage.
+- Verified 36,936 records after reopening the database and tested three English queries. Relevance still needs evaluation. The database and review data remain local.
+
 ## Initial portfolio snapshot
 
 - Built a synthetic order replay demo and a separate Olist snapshot pipeline using S3 and Databricks.

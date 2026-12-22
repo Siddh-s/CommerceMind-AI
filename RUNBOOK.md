@@ -111,3 +111,27 @@ For a fresh environment, create the virtual environment and install the pinned r
 The encoder is intfloat/multilingual-e5-small. The input is local/embedding_input.jsonl. The file local/review_embeddings.npz contains text_ids (ASCII SHA-256), vectors (float32, 384 numbers per row), and revision. Row order is sorted by length for speed. Join by text_id, never by the original line number. Each normalized vector represents the cleaned text with a "passage: " prefix. For search, encode the question with "query: " and the same model revision. A larger dot product means a closer match. This script searches directly in memory, without a database.
 
 The job reuses local/e5_chunks checkpoints for the same input and model revision. Keep review text and embeddings private. The local directory is ignored by Git.
+
+## Phase 3 — Search with ChromaDB
+
+The persistent database lives in `local/chroma/` on the machine that runs the commands. It needs no database server or API key. Keep that folder private because it contains review text. The Git repository includes only the code and aggregate validation report.
+
+Use the Python 3.13 environment from the embedding step. The dependency lock below includes both the encoder and ChromaDB. You need the original Olist review CSV, Phase 1 profile and Phase 2 NPZ for building. Search needs only the local collection and cached E5 model with its path file.
+
+```sh
+source local/embed-env/bin/activate
+python -m pip install -r requirements-chroma.txt
+python -m pip check
+python review_store.py build
+python review_store.py verify
+python review_store.py search "My order arrived late" --stars 1 --limit 3
+python review_store.py search "Fast delivery"
+```
+
+1. **Match by ID.** Rebuild the rating counts using the same cleaner as the AI tables. Check the document and text fingerprints against the validated snapshot. This avoids relying on the order of CSV or vector rows.
+2. **Store once.** Each batch writes up to 512 existing vectors with their cleaned text, text ID, number of reviews and five rating counts. Repeating the build updates matching IDs. It does not remove obsolete records. Use a new collection for a changed snapshot or encoder.
+3. **Verify after reopening.** Run verify as a separate command. It compares all stored vectors within floating-point tolerance and checks every text and rating histogram. The report goes to chroma_validation.json. Run with standard Python settings because checks use assertions.
+4. **Search.** E5 embeds the question locally. Chroma uses an approximate index with cosine distance. The command prints similarity (one minus distance), text_id and text. Higher is closer. Scores are not probabilities. A one-star filter means at least one reviewer used that wording with a one-star rating. It can also appear with other ratings.
+5. **Trace results.** Match text_id to workspace.commercemind.ai_review_documents to recover individual orders. Apply the same score filter there before attributing comments to customers.
+
+Smoke tests retrieved delayed delivery, damage and fast delivery for the corresponding English queries. One secondary damage result described non-delivery, and punctuation variants can appear separately. These examples check functionality only. A labeled evaluation is still needed before relying on relevance scores.

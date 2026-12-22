@@ -1,0 +1,16 @@
+{
+  "collection": "olist_reviews_e5_v1",
+  "chromadb": "1.5.9",
+  "model": "intfloat/multilingual-e5-small",
+  "texts_checked": 36936,
+  "dimensions": 384,
+  "metric": "cosine",
+  "reviews": 42406,
+  "ratings": {
+    "1": 8810,
+    "2": 2160,
+    "3": 3620,
+    "4": 6210,
+    "5": 21606
+  }
+}
