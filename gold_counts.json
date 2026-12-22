@@ -1,0 +1,16 @@
+{
+  "dim_customers": 96096,
+  "dim_products": 32951,
+  "dim_sellers": 3095,
+  "dim_date": 1096,
+  "fact_orders": 99441,
+  "fact_order_items": 112650,
+  "fact_payments": 103886,
+  "fact_reviews": 99224,
+  "fact_orders.paid_brl_cents": 1600887212,
+  "fact_payments.paid_brl_cents": 1600887212,
+  "fact_orders.merchandise_brl_cents": 1359164370,
+  "fact_order_items.merchandise_brl_cents": 1359164370,
+  "fact_orders.freight_brl_cents": 225190954,
+  "fact_order_items.freight_brl_cents": 225190954
+}

@@ -1,0 +1,50 @@
+{
+  "customers": {
+    "bronze": 99441,
+    "silver": 99441
+  },
+  "geolocation": {
+    "bronze": 1000163,
+    "silver": 738332
+  },
+  "order_items": {
+    "bronze": 112650,
+    "silver": 112650
+  },
+  "order_payments": {
+    "bronze": 103886,
+    "silver": 103886,
+    "zero_payment": 9,
+    "zero_installments": 2,
+    "payment_cents": 1600887212
+  },
+  "order_reviews": {
+    "bronze": 99224,
+    "silver": 99224,
+    "missing_message": 58256,
+    "invalid_rating": 0
+  },
+  "orders": {
+    "bronze": 99441,
+    "silver": 99441,
+    "delivery_before_carrier": 23,
+    "delivered_missing_date": 8,
+    "orders_without_order_items": 775,
+    "orders_without_order_payments": 1,
+    "orders_without_order_reviews": 768
+  },
+  "products": {
+    "bronze": 32951,
+    "silver": 32951,
+    "missing_category": 610,
+    "products_without_product_category_name_translation": 13
+  },
+  "sellers": {
+    "bronze": 3095,
+    "silver": 3095
+  },
+  "product_category_name_translation": {
+    "bronze": 71,
+    "silver": 71
+  }
+}

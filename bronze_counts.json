@@ -1,0 +1,11 @@
+{
+  "workspace.commercemind.bronze_customers": 99441,
+  "workspace.commercemind.bronze_geolocation": 1000163,
+  "workspace.commercemind.bronze_order_items": 112650,
+  "workspace.commercemind.bronze_order_payments": 103886,
+  "workspace.commercemind.bronze_order_reviews": 99224,
+  "workspace.commercemind.bronze_orders": 99441,
+  "workspace.commercemind.bronze_product_category_name_translation": 71,
+  "workspace.commercemind.bronze_products": 32951,
+  "workspace.commercemind.bronze_sellers": 3095
+}

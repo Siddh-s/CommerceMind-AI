@@ -1,0 +1,12 @@
+{
+  "model": "intfloat/multilingual-e5-small",
+  "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "shape": [
+    36936,
+    384
+  ],
+  "unique_text_ids": 36936,
+  "max_norm_error": 1.1920928955078125e-07,
+  "bytes": 59098524,
+  "sha256": "2611ae0e8ac7cbc6b32ea26f47a3ae7f89a1896376d71287e11c1f1cdfc4979f"
+}

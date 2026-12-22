@@ -1,0 +1,113 @@
+# CommerceMind AI setup and operation
+
+## Local demo
+
+Run from this folder with Python 3.10+ and a modern SQLite build.
+
+    python3 -m unittest -v
+    python3 pipeline.py
+
+The demo stores the latest order state in local/demo.db. Input assumes UTC timestamps in the same ISO format, an integer amount in cents and one state per order per timestamp. Missing IDs and negative amounts are skipped. Five events yield three orders, 4600 delivered cents and one rejected row per batch. Running again should leave totals unchanged.
+
+## Cloud sign-in
+
+Use a personal sandbox account. For a new AWS profile in Sydney, run the following in Terminal and approve the browser sign-in. This AWS project requires Sydney.
+
+    aws login --profile commercemind --region ap-southeast-2
+    databricks auth login --host https://YOUR-WORKSPACE-HOST --profile commercemind
+    sh check.sh
+
+Replace YOUR-WORKSPACE-HOST with your workspace hostname. The check expects the commercemind profile in Sydney. Keep credentials outside this repository. The checks verify identities only. They do not create storage, start compute or grant Databricks access to S3.
+
+## Prerequisites for the cloud pipeline
+
+Use Python 3.13 for the full project. Install AWS CLI and Databricks CLI. Use a private Sydney S3 bucket with all public access blocks enabled and a name starting with `commercemind-orders-`. Save its name in `local/bucket`. In Unity Catalog, provision schema `workspace.commercemind` and a managed volume named `landing`. The job runners need permission to create notebooks, run serverless jobs and create tables. Cloud runs can incur charges. The demo transfer and IAM experiments are optional. Go directly to **Olist Bronze snapshot v1** for the real data pipeline.
+
+## Private S3 storage
+
+The Sydney bucket name is stored in local/bucket, outside Git. Run `sh upload.sh` to check public access settings, upload the synthetic sample to `raw/orders/batch=001/orders.csv` and verify its checksum. Existing objects are never overwritten. A repeat upload can report PreconditionFailed before verifying the existing copy. S3 storage and requests can incur charges. No billing alerts were configured.
+
+The first read-back matched the original 230 bytes. Five rows represent three valid orders, one status update and one rejected negative amount. The raw file keeps all rows for later auditing.
+
+## S3 to Databricks
+
+Run `sh transfer.sh 001` on this Mac with both profiles signed in. The script reads raw/orders/batch=001/orders.csv from the bucket recorded in local/bucket, copies it through a temporary local folder and verifies the bytes in /Volumes/workspace/commercemind/landing/raw/orders/batch=001/orders.csv. It removes temporary files on exit. Use a new numeric batch ID for new files. This runs on demand only.
+
+The persistent Unity Catalog role connection is incomplete. AWS role CommerceMindOrdersReader, Unity Catalog credential commercemind_orders_reader and read-only external location commercemind_orders exist. The location was registered without validation for diagnosis. Direct AssumeRole validation failed (403). The optional connect.py experiment reads the Unity Catalog role ARN from the ignored local/uc_role_arn file. Never commit environment-specific role identifiers. Do not rerun connect.py against existing resources. The working transfer uses the two separate CLI sessions and the managed landing volume instead.
+
+## Direct file read from Sydney S3
+
+Run `python3 direct.py` from this directory with both CLI sessions active. This starts a short serverless job and may use compute credits. Your Mac requests a five-minute signed link for batch 001 and passes it via a private secret to a new notebook in your user folder. Databricks downloads the bytes directly from S3, checks the SHA-256 supplied by S3 and verifies the stored copy at /Volumes/workspace/commercemind/landing/direct/batch=001/orders.csv. The temporary secret scope is removed on normal completion. The notebook stays for review and needs a fresh link to run again. The existing file is never overwritten.
+
+This is an on-demand file transfer. The AWS permission simulation allowed the role and object checks in Sydney and explicitly denied them in Ohio, the Databricks metastore region. The exact failing AWS request was unavailable. A permanent Unity Catalog connection still requires investigation with the AWS organization administrator.
+
+## Olist Bronze snapshot v1
+
+Source: [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). This project uses the original CSVs for portfolio learning. See the source page for license terms. The data is separate from the synthetic demo.
+
+From this directory, with Python 3.11+, both CLI profiles and the existing private bucket and managed landing volume:
+
+    mkdir -p local/olist
+    curl -fsSL https://www.kaggle.com/api/v1/datasets/download/olistbr/brazilian-ecommerce -o local/olist/data.zip
+    python3 stage_olist.py --upload
+    python3 run_bronze.py
+
+The first script counts CSV records, including multiline reviews, and checks SHA-256 for every uploaded object under raw/olist/v1/. Existing S3 objects cannot be replaced by this script. The second submits a one-time Databricks serverless job with a 15-minute timeout. It creates a private notebook copy, uses an expiring link to download the ZIP directly from S3 and removes the link from the secret store when finished. Compute, storage and inter-region transfers may incur costs.
+
+The notebook verifies the source files in /Volumes/workspace/commercemind/landing/olist/v1, then writes managed Delta tables in workspace.commercemind. Business fields remain strings. The three additional columns track file origin, SHA-256 and load time. Existing tables are checked instead of appended or overwritten. A different snapshot requires a new version and separate loading plan. Use inspect_bronze.sql to explore the orders. No recurring schedule is installed.
+
+## Silver snapshot v1
+
+Run these in sequence from the project directory after the Bronze load. The Databricks job uses serverless compute and can consume credits.
+
+    python3 profile_olist.py
+    python3 run_silver.py
+    python3 verify_silver.py
+
+The local profiler checks the nine original CSV files in local/olist using Python and SQLite. It counts missing values, exact duplicates, repeated keys, unmatched records and business anomalies. The live PySpark notebook compares Bronze row counts and key uniqueness with the CSV results before writing. It creates missing tables only. Repeating the job checks existing tables without refreshing them. For new source data, design an incremental update before rerunning.
+
+The Silver tables preserve Bronze file metadata. The ingestion time refers to the original Bronze load. Timestamps retain the source clock time without assuming a time zone. Currency uses decimal values with two places. Postal prefixes remain text. Reviews retain written content and ratings even when the comment is blank. Products gain English category names where known. Two misspelled product length field names are corrected. Exact duplicate geolocation records are removed before numeric conversion. A postal prefix can still have multiple points, so aggregate by prefix before joining it to customers.
+
+Inspect profile.json for the source measurements, silver_validation.json for labeled comparisons and inspect_silver.sql for example queries. Payment totals include all statuses. Aggregate payments and order items separately by order before joining them to avoid counting money multiple times.
+
+## Gold snapshot v1
+
+Run `python3 run_gold.py` with the Databricks commercemind profile after the Silver snapshot has passed validation. The serverless job creates missing managed Delta tables in workspace.commercemind and checks existing ones. It does not refresh changed data. The expected counts and monetary values in gold.py apply only to this Olist snapshot. See inspect_gold.sql for example queries.
+
+Four stars share dimensions. Relationships use matching column values in SQL. No foreign key constraints are enforced.
+
+| Fact | One row per | Shared dimensions |
+|---|---|---|
+| fact_orders | order_id | customer, purchase date, delivery date, estimated date |
+| fact_order_items | order_id + order_item_id | customer, purchase date, product, seller |
+| fact_payments | order_id + payment_sequential | customer, purchase date |
+| fact_reviews | order_id + review_id | customer, purchase date, review date |
+
+Each customer_key is the Olist customer_unique_id. dim_customers shows the latest observed customer location by purchase time. Use fact_orders.purchase_state for historical geography. dim_date covers every day of 2016–2018. The payment data contains no payment timestamp. Grouping payments by purchase date describes the order cohort. Amounts cover all statuses and are not net revenue. Missing payment or item amounts remain null, while corresponding event counts are zero. Delivery days and late flags exclude inconsistent carrier dates and undelivered orders.
+
+Use one fact at a time or aggregate each fact to a common level before joining. For example, joining two order lines directly to three payments for the same order would yield six rows. fact_orders already contains payment, item and freight totals at order level. Do not add these totals to their detail tables.
+
+## AI phase 1
+
+Run `python3 profile_reviews.py`, `python3 run_ai_reviews.py` (serverless compute), then `python3 export_ai_texts.py`. The runner embeds review_clean.py in the Databricks notebook. The snapshot job creates missing tables and validates existing ones. A new dataset or new rules need a versioned refresh.
+
+ai_review_documents stores one row per eligible review and order pair. Join it to fact_reviews on both IDs, or to fact_orders on order_id. ai_review_texts stores one row per exact cleaned text. Join on text_id to recover all source documents. Use the document table for frequencies. Do not attribute a review to a specific item in a multi-item order without additional evidence.
+
+The cleaner preserves accents, negation and punctuation, combines titles and messages, and masks some common contact patterns. After masking it requires at least two distinct case-insensitive letters. Short reactions and emoji-only feedback may be missed. No guarantee of anonymization. The local file local/embedding_input.jsonl is derived from the CSV and verified against the document/text digest checked in Databricks. Keep it private. No model is invoked.
+
+## Local multilingual embeddings
+
+The project uses Python 3.13 and Sentence Transformers in local/embed-env. No Ollama or cloud connection is needed for search after the encoder download. Run commands from this directory.
+
+    local/embed-env/bin/python embed_reviews.py "My order arrived late"
+
+For a fresh environment, create the virtual environment and install the pinned requirements before running the download and full job:
+
+    python3.13 -m venv local/embed-env
+    local/embed-env/bin/python -m pip install -r requirements-embeddings.txt
+    local/embed-env/bin/python download_encoder.py
+    local/embed-env/bin/python embed_reviews.py
+
+The encoder is intfloat/multilingual-e5-small. The input is local/embedding_input.jsonl. The file local/review_embeddings.npz contains text_ids (ASCII SHA-256), vectors (float32, 384 numbers per row), and revision. Row order is sorted by length for speed. Join by text_id, never by the original line number. Each normalized vector represents the cleaned text with a "passage: " prefix. For search, encode the question with "query: " and the same model revision. A larger dot product means a closer match. This script searches directly in memory, without a database.
+
+The job reuses local/e5_chunks checkpoints for the same input and model revision. Keep review text and embeddings private. The local directory is ignored by Git.

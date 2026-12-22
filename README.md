@@ -1,0 +1,67 @@
+# CommerceMind AI
+
+Explore Brazilian e-commerce orders in SQL and search Portuguese customer reviews with English questions. This portfolio project uses AWS S3, Databricks, PySpark, Delta Lake and a local multilingual search model.
+
+**Example question** — “Why are customers complaining about delivery?” Start with delivery times in the order table. Search review text for late deliveries, then use the order ID to check what happened. The SQL and search steps currently run separately.
+
+## How the data moves
+
+```mermaid
+flowchart TD
+    A[Olist · 9 CSV files] --> B[Private S3 bucket]
+    B -->|Short-lived signed link| C[Databricks volume]
+    C --> D[Bronze · 9 raw tables]
+    D --> E[Silver · 9 cleaned tables]
+    E --> F[Gold · 4 facts and 4 dimensions]
+    E --> G[Review preparation]
+    F --> G
+    G --> H[2 AI tables]
+    A --> I[Local copy of the cleaned texts]
+    H -. Verify matching text fingerprints .-> I
+    I --> J[Multilingual E5 · 384 numbers per text]
+    J --> K[Local semantic search]
+```
+
+## Results from the Olist snapshot
+
+| Stage | What changed | Evidence |
+|---|---|---|
+| Bronze | Loaded 1,550,922 rows. Kept the source name, checksum and import time. | [Table counts](bronze_counts.json) |
+| Silver | Removed 261,831 exact location duplicates. Flagged 23 deliveries recorded before carrier handoff. | [Quality checks](silver_validation.json) |
+| Gold | Modeled 99,441 orders from 96,096 buyers. Recorded payments reconcile to R$16,008,872.12 across all statuses. | [Financial checks in cents](gold_counts.json) |
+| Review preparation | Retained 42,406 review records. Identical wording shares a single embedding. | [Review profile](review_profile.json) |
+| Local search | Generated 36,936 vectors and verified every text ID. | [Embedding checks](embedding_validation.json) |
+
+## Design decisions
+
+- **Avoid inflated totals.** An order with two items and three payments would produce six rows in a direct join. [Gold](gold.py) sums each side by order before combining them.
+- **Keep legitimate missing values.** A rating without a written review still counts toward customer satisfaction. [Silver](silver.py) keeps those records, while [text preparation](review_clean.py) selects searchable feedback.
+- **Preserve meaning across languages.** Search uses [multilingual E5 small](https://huggingface.co/intfloat/multilingual-e5-small) with Portuguese accents and negation intact. An English search for late deliveries retrieved “Entrega atrasada.” Similarity can also return related but incorrect results. Retrieval accuracy has not been benchmarked.
+
+## Try it locally
+
+Python 3.13 runs the synthetic demo and unit tests without cloud accounts or model downloads.
+
+```sh
+python3 -m unittest -v
+python3 pipeline.py
+python3 pipeline.py
+```
+
+Both runs should report three orders, 4,600 delivered cents and one rejected input row. The second run shows that replaying a batch keeps the same totals.
+
+## Explore the implementation
+
+| Goal | Start here |
+|---|---|
+| Reproduce the pipeline | [Setup, costs, commands and validation](RUNBOOK.md) |
+| Inspect data quality | [Profiler](profile_olist.py) · [Results](profile.json) · [Silver SQL](inspect_silver.sql) |
+| Explore sales and reviews | [Gold SQL examples](inspect_gold.sql) · [Star schema](RUNBOOK.md#gold-snapshot-v1) |
+| Understand local inference | [Search code](embed_reviews.py) · [Ollama smoke test](test_ollama_local.py) |
+| Follow changes | [Changelog](CHANGELOG.md) |
+
+## Scope and data use
+
+This is a manually triggered historical snapshot. The cloud loaders create missing tables and validate existing ones. The permanent AWS role integration remains unresolved. The working ingestion path uses an expiring S3 link. Vector database indexing, automated incremental updates and a grounded chat application are future work.
+
+Source data comes from the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). Follow its license terms. Original records, local model weights, embeddings and credentials are excluded from Git. The small orders.csv file is synthetic.
