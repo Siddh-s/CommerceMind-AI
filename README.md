@@ -21,6 +21,8 @@ flowchart TD
     I --> J[Multilingual E5 · 384 numbers per text]
     J --> K[ChromaDB · persistent cosine index]
     K --> L[Local semantic search with rating filters]
+    L --> M[Ollama · Qwen3 4B]
+    M --> N[English findings with Portuguese citations]
 ```
 
 ## Results from the Olist snapshot
@@ -33,6 +35,16 @@ flowchart TD
 | Review preparation | Retained 42,406 review records. Identical wording shares a single embedding. | [Review profile](review_profile.json) |
 | Local search | Generated 36,936 vectors and verified every text ID. | [Embedding checks](embedding_validation.json) |
 | ChromaDB | Reopened and verified 36,936 vectors, texts and rating counts representing 42,406 reviews. | [Storage checks](chroma_validation.json) |
+
+## Ask a question locally
+
+After [setting up local RAG](RUNBOOK.md#phase-4--local-review-questions), try:
+
+```sh
+python rag.py "What damage did customers report?" --stars 1
+```
+
+The [CLI](rag.py) uses Sentence Transformers to search ChromaDB and asks Ollama to paraphrase selected reviews in English. Each finding includes the original Portuguese text and its stable text ID. Unsupported questions can return no evidence. Citation checks verify the reference, not the meaning of the model's paraphrase.
 
 ## Search customer feedback
 
@@ -74,6 +86,6 @@ Both runs should report three orders, 4,600 delivered cents and one rejected inp
 
 ## Scope and data use
 
-This is a manually triggered historical snapshot. The cloud loaders create missing tables and validate existing ones. The permanent AWS role integration remains unresolved. The working ingestion path uses an expiring S3 link. Automated incremental updates and a grounded chat application are future work.
+This is a manually triggered historical snapshot. The cloud loaders create missing tables and validate existing ones. The permanent AWS role integration remains unresolved. The working ingestion path uses an expiring S3 link. Automated incremental updates and a web chat interface are future work.
 
 Source data comes from the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). Follow its license terms. Original records, local model weights, embeddings and credentials are excluded from Git. The small orders.csv file is synthetic.

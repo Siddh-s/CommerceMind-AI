@@ -135,3 +135,22 @@ python review_store.py search "Fast delivery"
 5. **Trace results.** Match text_id to workspace.commercemind.ai_review_documents to recover individual orders. Apply the same score filter there before attributing comments to customers.
 
 Smoke tests retrieved delayed delivery, damage and fast delivery for the corresponding English queries. One secondary damage result described non-delivery, and punctuation variants can appear separately. These examples check functionality only. A labeled evaluation is still needed before relying on relevance scores.
+
+## Phase 4 — Local review questions
+
+Use the Phase 3 environment, cached E5 encoder and verified Chroma collection. Install Ollama if needed. Start it with `ollama serve` in a separate terminal if it is stopped. Run `ollama pull qwen3:4b` once to download the model. After setup the CLI works offline.
+
+```sh
+source local/embed-env/bin/activate
+python rag.py "What do customers say about late deliveries?"
+python rag.py "What damage did customers report?" --stars 1
+python rag.py "What do customers say about fast delivery?" --json
+python -m unittest -v
+```
+
+1. The topic rules in relevance.py recognize common shopping questions and use a short E5 search phrase for delays, damaged goods, missing deliveries or fast delivery. Other recognized shopping queries use the original question. Unsupported topics return no evidence.
+2. Chroma ranks Portuguese review texts by cosine similarity. The default retrieves up to 72 candidates and keeps at most six after removing punctuation variants and applying a provisional 0.78 threshold. Specific topics also require matching Portuguese words. Use --limit 1 through 8 to adjust the evidence count. A star filter means at least one source review gave that rating.
+3. The CLI sends the original question and selected texts to Qwen3 at 127.0.0.1:11434. It requests up to three English findings. Empty retrieval skips generation. The CLI rejects unknown citation numbers and repeated wording, then prints the corresponding source text from Chroma.
+4. Local citation numbers are specific to each question. Match text_id against ai_review_documents in Databricks to look up the underlying review-order pairs. Do not commit JSON output, which includes review text.
+
+A first smoke test returned on-time deliveries for a delay query and evidence for an unrelated astronomy question. After adding topic checks, the delay and damage queries returned relevant examples and the astronomy query returned no evidence. These checks do not establish accuracy across all questions. Rule-based matching can miss synonyms, overlook negation or select the wrong topic in compound questions. Similarity is not a probability. Review examples cannot establish complaint frequencies, causes or revenue. Use Gold SQL for totals. Review the original evidence before relying on a paraphrase.

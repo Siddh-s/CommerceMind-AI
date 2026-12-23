@@ -1,5 +1,11 @@
 # CommerceMind AI change history
 
+## Phase 4 — Local retrieval-augmented generation
+
+- Added an English question CLI with Portuguese evidence, stable text IDs, rating filters and JSON output.
+- Added topic checks after semantic search retrieved on-time reviews for a delay question. Rechecked delay, damage and unrelated queries. Added tests for citation handling, empty results and duplicates.
+- See the [runbook](RUNBOOK.md#phase-4--local-review-questions) for setup, example commands and limitations.
+
 ## Phase 3 — Local ChromaDB search
 
 - Stored precomputed E5 vectors in a persistent collection. Stable text IDs allow interrupted imports to be repeated without appending duplicates.
