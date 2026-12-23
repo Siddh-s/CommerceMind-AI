@@ -1,5 +1,6 @@
 """Ask questions about Olist feedback locally. Each answer includes its evidence."""
 import argparse
+from functools import lru_cache
 import json
 import re
 import sys
@@ -33,7 +34,8 @@ def select(result, limit, stars, pattern=None):
     return sources
 
 
-def retrieve(questions, stars, limit):
+@lru_cache(maxsize=1)
+def search_resources():
     from review_store import ROOT, REV, SIZE, collection
     from sentence_transformers import SentenceTransformer
     from pathlib import Path
@@ -44,6 +46,11 @@ def retrieve(questions, stars, limit):
     if db.count() != SIZE:
         raise ValueError("Run review_store.py verify before querying")
     encoder = SentenceTransformer(str(path), local_files_only=True)
+    return db, encoder
+
+
+def retrieve(questions, stars, limit):
+    db, encoder = search_resources()
     for question in questions:
         hint, pattern = route(question)
         if not hint:

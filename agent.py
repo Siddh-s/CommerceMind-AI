@@ -89,14 +89,7 @@ def linked_sources(db,vector,allowed,pattern):
 
 
 def combine(q,rows):
-    from pathlib import Path
-    from review_store import ROOT,REV,SIZE,collection
-    from sentence_transformers import SentenceTransformer
-    path=Path((ROOT/'e5_path.txt').read_text().strip())
-    db=collection()
-    if db.count()!=SIZE or path.name!=REV:
-        raise ValueError("Verify the Chroma snapshot and encoder.")
-    encoder=SentenceTransformer(str(path),local_files_only=True)
+    db,encoder=rag.search_resources()
     hint,pattern=topic(q)
     if not pattern:
         hint="Customers complain about product quality, delivery problems or poor service"

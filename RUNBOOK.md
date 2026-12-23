@@ -194,3 +194,42 @@ python agent.py "What are the top 3 categories by sales in 2017 and what did cus
 **How the evidence is selected.** Sales include all items across order statuses, excluding freight. Calculate the ranking before any review join. Match reviews to orders with a single category, including multiple items of that category. Count all eligible ratings, even without comments. Divide the number rated one or two by all these reviews. Match written feedback on both order ID and review ID. Search only the returned text IDs in ChromaDB and attach an eligible document ID to each quote. Repeated wording contributes one search candidate. Look up document_id in ai_review_documents to inspect the order. A single-category order can still include several products or sellers.
 
 **Checks and limitations.** Run `python3 -m unittest` locally. Run `python check_hybrid.py` to repeat the paid live comparison with local CSVs. The checker verifies the ranking, totals, rating counts, averages, eligible text counts and source links. It does not test whether every English paraphrase is accurate. An observed paraphrase added an unsupported wrong-item detail to a refund report. Review the original text. Search hits illustrate issues and do not establish frequency or causes.
+
+## Phase 7 — Local FastAPI backend
+
+Complete Phases 3–6 first. Start Ollama with Qwen3 4B available. From the project directory on the Mac:
+
+```sh
+source local/embed-env/bin/activate
+python -m pip install -r requirements-api.txt
+python -m unittest
+python -m uvicorn api:app --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+Use one worker. Open [interactive docs](http://127.0.0.1:8000/docs), expand an endpoint, choose **Try it out**, edit the JSON and select **Execute**. The docs page uses browser assets from a CDN. The API itself can run locally. Stop a foreground server with Ctrl+C. If the port is already serving the app, use the existing instance.
+
+| Method and path | Behavior |
+|---|---|
+| GET /health | Checks the Ollama model listing and presence of encoder and index files. Reports busy status. Does not validate Chroma contents or Databricks credentials. |
+| POST /ask | Uses the Phase 6 router. Review answers include findings and source IDs. SQL and hybrid requests default to preview. |
+| POST /analytics | Accepts supported numeric questions. Returns SQL and, on execution, rows as returned by Databricks. |
+| POST /hybrid | Accepts category sales and complaint questions. Execution returns category statistics and cited examples. |
+| POST /reviews/search | Returns matching texts and similarity scores without generating an answer. Optional stars 1–5 and limit 1–8. |
+
+Try in a second terminal:
+
+```sh
+curl -s http://127.0.0.1:8000/health
+curl -s http://127.0.0.1:8000/ask -H 'Content-Type: application/json' \
+  -d '{"question":"What damage did customers report?"}'
+curl -s http://127.0.0.1:8000/reviews/search -H 'Content-Type: application/json' \
+  -d '{"question":"Late delivery","stars":1,"limit":3}'
+curl -s http://127.0.0.1:8000/analytics -H 'Content-Type: application/json' \
+  -d '{"question":"How many orders were placed in 2018?"}'
+curl -s http://127.0.0.1:8000/hybrid -H 'Content-Type: application/json' \
+  -d '{"question":"What are the top 3 categories by sales in 2017 and what did customers complain about?","run":false}'
+```
+
+Set run to the JSON boolean true only for a live cloud query. This can start the SQL warehouse and consume credits. Check the warehouse after testing. Normal requests leave shutdown to the user or warehouse idle timeout. The executed_sql flag distinguishes live results from previews. Questions are limited to 400 characters. Unknown fields and invalid inputs return 422. A busy worker returns 429 with Retry-After. Dependency errors may return 502, 503 or 504. Use X-Request-ID to correlate responses with request logs. The API logs routes, status and timing without recording question bodies. Keep responses private.
+
+This is an unauthenticated loopback development server. Keep it on 127.0.0.1. Local clients can invoke queries with your Databricks permissions. Do not expose it through a public tunnel. One heavy request runs at a time, and the embedding model and Chroma handle are reused. Restart after swapping models or rebuilding the index.

@@ -1,5 +1,11 @@
 # CommerceMind AI change history
 
+## Phase 7 — FastAPI backend
+
+- Exposed automatic routing, analytics, hybrid questions, review search and local health checks. Cloud execution is opt-in per request.
+- Reused model and index resources between questions. Added input validation, a single-request limit for heavy work and request IDs for troubleshooting.
+- Added HTTP contract tests and a [local setup guide](RUNBOOK.md#phase-7--local-fastapi-backend).
+
 ## Phase 6 — Hybrid agent
 
 - Combined SQL, review retrieval and category-specific evidence in one CLI. Keep sales separate from review joins and exclude mixed-category orders from satisfaction measures.

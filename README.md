@@ -2,6 +2,17 @@
 
 Explore Brazilian e-commerce orders in SQL and search Portuguese customer reviews with English questions. This portfolio project uses AWS S3, Databricks, PySpark, Delta Lake and a local multilingual search model.
 
+## Local API
+
+[FastAPI](api.py) exposes the agent through five routes. After [setup](RUNBOOK.md#phase-7--local-fastapi-backend), open [interactive API docs](http://127.0.0.1:8000/docs). Try a review question locally or preview a SQL request before enabling cloud compute.
+
+```sh
+curl -s http://127.0.0.1:8000/ask -H 'Content-Type: application/json' \
+  -d '{"question":"What damage did customers report?"}'
+```
+
+The local development server has no login. Keep it bound to 127.0.0.1. Setting `run` to true on analytics or combined questions can use Databricks credits.
+
 ## Which high-selling categories drew complaints?
 
 [One CLI](agent.py) routes questions to SQL, review search, or a combined analysis. With the [Phase 6 setup](RUNBOOK.md#phase-6--hybrid-review-and-sales-agent), try this live query:
