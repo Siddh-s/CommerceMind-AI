@@ -13,6 +13,10 @@ flowchart TD
     C --> D[Bronze · 9 raw tables]
     D --> E[Silver · 9 cleaned tables]
     E --> F[Gold · 4 facts and 4 dimensions]
+    Q[English question] --> R[Local Qwen3 metric selection]
+    R --> S[Restricted SQL compiler]
+    S --> T[Databricks SQL results]
+    F --> T
     E --> G[Review preparation]
     F --> G
     G --> H[2 AI tables]
@@ -35,6 +39,14 @@ flowchart TD
 | Review preparation | Retained 42,406 review records. Identical wording shares a single embedding. | [Review profile](review_profile.json) |
 | Local search | Generated 36,936 vectors and verified every text ID. | [Embedding checks](embedding_validation.json) |
 | ChromaDB | Reopened and verified 36,936 vectors, texts and rating counts representing 42,406 reviews. | [Storage checks](chroma_validation.json) |
+
+## Ask Gold tables in English
+
+```sh
+python3 ask_gold.py "What were the top five product categories by sales in 2017?"
+```
+
+Preview SQL locally or add `--run` to query Databricks. The [compiler](ask_gold.py) uses approved read-only aggregates. Merchandise sales exclude shipping and include all statuses. Four live results matched independent calculations from the source CSVs. See [verified results](gold_qa_validation.json) and [supported questions and compute costs](RUNBOOK.md#phase-5--ask-gold-tables-in-english).
 
 ## Ask a question locally
 

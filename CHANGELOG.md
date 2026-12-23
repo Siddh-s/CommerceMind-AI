@@ -1,5 +1,11 @@
 # CommerceMind AI change history
 
+## Phase 5 — Constrained text-to-SQL
+
+- Added a local Qwen3 question planner, SQL preview, bounded read-only Databricks execution and JSON results.
+- Tested top categories, order counts, payments by method and average ratings against independent CSV calculations. Added regression checks for unsafe input, ranking and year filters.
+- See the [runbook](RUNBOOK.md#phase-5--ask-gold-tables-in-english) for limits and execution costs.
+
 ## Phase 4 — Local retrieval-augmented generation
 
 - Added an English question CLI with Portuguese evidence, stable text IDs, rating filters and JSON output.

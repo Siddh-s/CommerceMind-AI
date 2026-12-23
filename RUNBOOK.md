@@ -154,3 +154,24 @@ python -m unittest -v
 4. Local citation numbers are specific to each question. Match text_id against ai_review_documents in Databricks to look up the underlying review-order pairs. Do not commit JSON output, which includes review text.
 
 A first smoke test returned on-time deliveries for a delay query and evidence for an unrelated astronomy question. After adding topic checks, the delay and damage queries returned relevant examples and the astronomy query returned no evidence. These checks do not establish accuracy across all questions. Rule-based matching can miss synonyms, overlook negation or select the wrong topic in compound questions. Similarity is not a probability. Review examples cannot establish complaint frequencies, causes or revenue. Use Gold SQL for totals. Review the original evidence before relying on a paraphrase.
+
+## Phase 5 — Ask Gold tables in English
+
+Use Python 3.13, local Ollama with qwen3:4b, and the Databricks CLI for live results. Preview needs no warehouse. For live queries use a signed-in commercemind profile with SELECT on the Gold tables and access to Serverless Starter Warehouse. The compiler restricts this app to aggregate SELECTs. It does not change your underlying account permissions.
+
+```sh
+python3 ask_gold.py "What were the top five product categories by sales in 2017?"
+python3 ask_gold.py "How many orders were placed in 2018?" --run
+python3 ask_gold.py "What was the average review rating by year?" --run --json
+python3 -m unittest -v
+```
+
+1. Qwen3 chooses one metric and one grouping from a fixed list on your Mac. Python extracts a single purchase year and an optional top 1–50 ranking. Preview and live requests each plan the question independently.
+2. Python checks the choices and constructs SQL from fixed expressions. Questions and model prose never become SQL. Item measures use the item fact for categories and seller states. Order counts use distinct order IDs. Group totals of distinct buyers or orders may overlap.
+3. With --run, only the generated SQL goes to the Databricks Statement Execution API. Results are capped at 50 rows, with cancellation requested after 50 seconds. The CLI prints returned values directly. Live calls can start compute and leave it running until stopped or auto-stop. Check SQL Warehouses after use.
+
+Supported measures include merchandise sales, payments, orders, distinct buyers, items, freight, average rating, reviews, mean delivery days and late percentage. Breakdowns include purchase month or year, category, seller state, purchase state, order status and payment method where compatible. Late percentage excludes unknown late flags. Sales exclude freight. All statuses are included. Payments and reviews are grouped by purchase date. Coverage is partial in 2016 and 2018.
+
+Ask one question at a time. Unsupported filters, comparisons and complex requests can be rejected or misunderstood. Inspect SQL before relying on the output. This tool cannot calculate profit or net revenue. For written feedback use rag.py separately.
+
+To reproduce four live checks with the original CSVs under local/olist, run `python3 validate_gold_qa.py`. This consumes compute and updates gold_qa_validation.json. The reference code aggregates the source files independently, using decimal arithmetic for money. Do not disable Python assertions during validation.

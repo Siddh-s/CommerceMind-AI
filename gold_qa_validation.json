@@ -1,0 +1,81 @@
+[
+  {
+    "question": "What were the top five product categories by sales in 2017?",
+    "sql": "SELECT coalesce(p.product_category_name_english,p.product_category_name,'Unknown') AS category_group, sum(f.merchandise_brl) AS merchandise_brl\nFROM workspace.commercemind.fact_order_items f\nJOIN workspace.commercemind.dim_products p ON f.product_key=p.product_key\nWHERE f.purchase_date_key >= DATE '2017-01-01' AND f.purchase_date_key < DATE '2018-01-01'\nGROUP BY 1\nORDER BY 2 DESC NULLS LAST, 1\nLIMIT 5",
+    "rows": [
+      {
+        "category_group": "bed_bath_table",
+        "merchandise_brl": "498440.43"
+      },
+      {
+        "category_group": "watches_gifts",
+        "merchandise_brl": "492794.50"
+      },
+      {
+        "category_group": "health_beauty",
+        "merchandise_brl": "481755.71"
+      },
+      {
+        "category_group": "sports_leisure",
+        "merchandise_brl": "452148.84"
+      },
+      {
+        "category_group": "computers_accessories",
+        "merchandise_brl": "405078.69"
+      }
+    ]
+  },
+  {
+    "question": "How many orders were placed in 2018?",
+    "sql": "SELECT count(distinct f.order_id) AS orders\nFROM workspace.commercemind.fact_orders f\nWHERE f.purchase_date_key >= DATE '2018-01-01' AND f.purchase_date_key < DATE '2019-01-01'\nLIMIT 50",
+    "rows": [
+      {
+        "orders": "54011"
+      }
+    ]
+  },
+  {
+    "question": "What was the total payment amount by payment method?",
+    "sql": "SELECT f.payment_type AS payment_method_group, sum(f.paid_brl) AS paid_brl\nFROM workspace.commercemind.fact_payments f\nGROUP BY 1\nORDER BY 2 DESC NULLS LAST, 1\nLIMIT 50",
+    "rows": [
+      {
+        "payment_method_group": "credit_card",
+        "paid_brl": "12542084.19"
+      },
+      {
+        "payment_method_group": "boleto",
+        "paid_brl": "2869361.27"
+      },
+      {
+        "payment_method_group": "voucher",
+        "paid_brl": "379436.87"
+      },
+      {
+        "payment_method_group": "debit_card",
+        "paid_brl": "217989.79"
+      },
+      {
+        "payment_method_group": "not_defined",
+        "paid_brl": "0.00"
+      }
+    ]
+  },
+  {
+    "question": "What was the average review rating by year?",
+    "sql": "SELECT d.calendar_year AS year_group, round(avg(f.review_score),2) AS mean_rating\nFROM workspace.commercemind.fact_reviews f\nJOIN workspace.commercemind.dim_date d ON f.purchase_date_key=d.date_key\nGROUP BY 1\nORDER BY 1\nLIMIT 50",
+    "rows": [
+      {
+        "year_group": "2016",
+        "mean_rating": "3.54"
+      },
+      {
+        "year_group": "2017",
+        "mean_rating": "4.09"
+      },
+      {
+        "year_group": "2018",
+        "mean_rating": "4.09"
+      }
+    ]
+  }
+]
