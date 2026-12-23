@@ -1,5 +1,10 @@
 # CommerceMind AI change history
 
+## Phase 8 — Streamlit dashboard
+
+- Added six screens, connected all five FastAPI endpoints and separated historical reporting from optional live Databricks calls.
+- Checked aggregate totals against Gold, added dashboard tests and exercised the local interface in Chrome. See [setup and usage](RUNBOOK.md#phase-8--streamlit-dashboard).
+
 ## Phase 7 — FastAPI backend
 
 - Exposed automatic routing, analytics, hybrid questions, review search and local health checks. Cloud execution is opt-in per request.

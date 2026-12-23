@@ -1,0 +1,338 @@
+{
+  "categories": {
+    "2016": {
+      "Unknown": 6589,
+      "air_conditioning": 170709,
+      "audio": 15699,
+      "auto": 183325,
+      "baby": 163016,
+      "bed_bath_table": 47899,
+      "books_general_interest": 11950,
+      "books_technical": 26700,
+      "computers_accessories": 139932,
+      "consoles_games": 388226,
+      "cool_stuff": 111100,
+      "diapers_and_hygiene": 13490,
+      "electronics": 130699,
+      "fashio_female_clothing": 5490,
+      "fashion_bags_accessories": 51920,
+      "fashion_male_clothing": 2490,
+      "fashion_shoes": 2999,
+      "fixed_telephony": 70488,
+      "food": 7990,
+      "furniture_decor": 588078,
+      "garden_tools": 135988,
+      "health_beauty": 468748,
+      "housewares": 128707,
+      "industry_commerce_and_business": 35960,
+      "market_place": 130619,
+      "office_furniture": 130088,
+      "perfumery": 568870,
+      "pet_shop": 68968,
+      "sports_leisure": 333364,
+      "telephony": 55958,
+      "toys": 446509,
+      "watches_gifts": 336024
+    },
+    "2017": {
+      "Unknown": 10604731,
+      "agro_industry_and_commerce": 2917920,
+      "air_conditioning": 2825301,
+      "art": 929179,
+      "arts_and_craftmanship": 15189,
+      "audio": 1757057,
+      "auto": 24325571,
+      "baby": 15333403,
+      "bed_bath_table": 49844043,
+      "books_general_interest": 1963049,
+      "books_imported": 112399,
+      "books_technical": 576222,
+      "cds_dvds_musicals": 66500,
+      "christmas_supplies": 285492,
+      "cine_photo": 69500,
+      "computers": 15923079,
+      "computers_accessories": 40507869,
+      "consoles_games": 8839445,
+      "construction_tools_construction": 2031528,
+      "construction_tools_lights": 405348,
+      "construction_tools_safety": 826480,
+      "cool_stuff": 39362065,
+      "costruction_tools_garden": 890769,
+      "costruction_tools_tools": 408729,
+      "diapers_and_hygiene": 7600,
+      "drinks": 500406,
+      "dvds_blu_ray": 486668,
+      "electronics": 5601116,
+      "fashio_female_clothing": 213208,
+      "fashion_bags_accessories": 8156515,
+      "fashion_childrens_clothes": 39988,
+      "fashion_male_clothing": 847105,
+      "fashion_shoes": 1503611,
+      "fashion_sport": 175001,
+      "fashion_underwear_beach": 707255,
+      "fixed_telephony": 3037284,
+      "flowers": 27050,
+      "food": 873789,
+      "food_drink": 744774,
+      "furniture_bedroom": 884761,
+      "furniture_decor": 33721312,
+      "furniture_living_room": 3528441,
+      "furniture_mattress_and_upholstery": 254828,
+      "garden_tools": 26888271,
+      "health_beauty": 48175571,
+      "home_appliances": 2385083,
+      "home_appliances_2": 2406488,
+      "home_comfort_2": 60918,
+      "home_confort": 3768859,
+      "home_construction": 2395245,
+      "housewares": 23107349,
+      "industry_commerce_and_business": 873657,
+      "kitchen_dining_laundry_garden_furniture": 1857664,
+      "la_cuisine": 127399,
+      "luggage_accessories": 7613619,
+      "market_place": 1950671,
+      "music": 155839,
+      "musical_instruments": 8188393,
+      "office_furniture": 12900971,
+      "party_supplies": 186339,
+      "pc_gamer": 51996,
+      "perfumery": 21497400,
+      "pet_shop": 8508170,
+      "security_and_services": 28329,
+      "signaling_and_security": 444299,
+      "small_appliances": 10136710,
+      "small_appliances_home_oven_and_coffee": 82195,
+      "sports_leisure": 45214884,
+      "stationery": 9458292,
+      "tablets_printing_image": 626045,
+      "telephony": 14281464,
+      "toys": 30797548,
+      "watches_gifts": 49279450
+    },
+    "2018": {
+      "Unknown": 7342208,
+      "agro_industry_and_commerce": 4335127,
+      "air_conditioning": 2506486,
+      "art": 1491085,
+      "arts_and_craftmanship": 166212,
+      "audio": 3296094,
+      "auto": 34763115,
+      "baby": 25680070,
+      "bed_bath_table": 53806926,
+      "books_general_interest": 2710689,
+      "books_imported": 351586,
+      "books_technical": 1306684,
+      "cds_dvds_musicals": 6500,
+      "christmas_supplies": 594590,
+      "cine_photo": 623846,
+      "computers": 6373234,
+      "computers_accessories": 50547631,
+      "consoles_games": 6518851,
+      "construction_tools_construction": 12436231,
+      "construction_tools_lights": 3702652,
+      "construction_tools_safety": 3227972,
+      "cool_stuff": 24055920,
+      "costruction_tools_garden": 1680820,
+      "costruction_tools_tools": 1181666,
+      "diapers_and_hygiene": 135669,
+      "drinks": 1742464,
+      "dvds_blu_ray": 113271,
+      "electronics": 10292859,
+      "fashio_female_clothing": 61666,
+      "fashion_bags_accessories": 7073919,
+      "fashion_childrens_clothes": 16997,
+      "fashion_male_clothing": 230187,
+      "fashion_shoes": 849667,
+      "fashion_sport": 36950,
+      "fashion_underwear_beach": 246900,
+      "fixed_telephony": 2850528,
+      "flowers": 83954,
+      "food": 2057562,
+      "food_drink": 773174,
+      "furniture_bedroom": 1118117,
+      "furniture_decor": 38666859,
+      "furniture_living_room": 3363215,
+      "furniture_mattress_and_upholstery": 181980,
+      "garden_tools": 21501387,
+      "health_beauty": 77223815,
+      "home_appliances": 5632070,
+      "home_appliances_2": 8925286,
+      "home_comfort_2": 15109,
+      "home_confort": 2088345,
+      "home_construction": 5913567,
+      "housewares": 39988810,
+      "industry_commerce_and_business": 3057344,
+      "kitchen_dining_laundry_garden_furniture": 2775173,
+      "la_cuisine": 78100,
+      "luggage_accessories": 6429379,
+      "market_place": 756557,
+      "music": 447596,
+      "musical_instruments": 10961495,
+      "office_furniture": 14365011,
+      "party_supplies": 262179,
+      "pc_gamer": 102599,
+      "perfumery": 17846217,
+      "pet_shop": 12854403,
+      "portateis_cozinha_e_preparadores_de_alimentos": 396853,
+      "signaling_and_security": 1706624,
+      "small_appliances": 8928148,
+      "small_appliances_home_oven_and_coffee": 4662376,
+      "sports_leisure": 53256649,
+      "stationery": 13636031,
+      "tablets_printing_image": 126796,
+      "telephony": 18029331,
+      "toys": 17150603,
+      "watches_gifts": 70885094
+    }
+  },
+  "months": [
+    {
+      "month": "2016-09",
+      "orders": 4,
+      "sales": 26736
+    },
+    {
+      "month": "2016-10",
+      "orders": 324,
+      "sales": 4950766
+    },
+    {
+      "month": "2016-12",
+      "orders": 1,
+      "sales": 1090
+    },
+    {
+      "month": "2017-01",
+      "orders": 800,
+      "sales": 12031287
+    },
+    {
+      "month": "2017-02",
+      "orders": 1780,
+      "sales": 24730302
+    },
+    {
+      "month": "2017-03",
+      "orders": 2682,
+      "sales": 37434430
+    },
+    {
+      "month": "2017-04",
+      "orders": 2404,
+      "sales": 35992723
+    },
+    {
+      "month": "2017-05",
+      "orders": 3700,
+      "sales": 50607114
+    },
+    {
+      "month": "2017-06",
+      "orders": 3245,
+      "sales": 43303860
+    },
+    {
+      "month": "2017-07",
+      "orders": 4026,
+      "sales": 49803148
+    },
+    {
+      "month": "2017-08",
+      "orders": 4331,
+      "sales": 57397168
+    },
+    {
+      "month": "2017-09",
+      "orders": 4285,
+      "sales": 62440169
+    },
+    {
+      "month": "2017-10",
+      "orders": 4631,
+      "sales": 66421943
+    },
+    {
+      "month": "2017-11",
+      "orders": 7544,
+      "sales": 101027137
+    },
+    {
+      "month": "2017-12",
+      "orders": 5673,
+      "sales": 74391417
+    },
+    {
+      "month": "2018-01",
+      "orders": 7269,
+      "sales": 95003036
+    },
+    {
+      "month": "2018-02",
+      "orders": 6728,
+      "sales": 84417871
+    },
+    {
+      "month": "2018-03",
+      "orders": 7211,
+      "sales": 98321344
+    },
+    {
+      "month": "2018-04",
+      "orders": 6939,
+      "sales": 99664775
+    },
+    {
+      "month": "2018-05",
+      "orders": 6873,
+      "sales": 99651768
+    },
+    {
+      "month": "2018-06",
+      "orders": 6167,
+      "sales": 86512431
+    },
+    {
+      "month": "2018-07",
+      "orders": 6292,
+      "sales": 89550722
+    },
+    {
+      "month": "2018-08",
+      "orders": 6512,
+      "sales": 85468633
+    },
+    {
+      "month": "2018-09",
+      "orders": 16,
+      "sales": 14500
+    },
+    {
+      "month": "2018-10",
+      "orders": 4,
+      "sales": 0
+    }
+  ],
+  "ratings": {
+    "2016": {
+      "1": 89,
+      "2": 8,
+      "3": 22,
+      "4": 51,
+      "5": 156
+    },
+    "2017": {
+      "1": 5049,
+      "2": 1466,
+      "3": 3815,
+      "4": 8889,
+      "5": 25825
+    },
+    "2018": {
+      "1": 6286,
+      "2": 1677,
+      "3": 4342,
+      "4": 10202,
+      "5": 31347
+    }
+  }
+}

@@ -233,3 +233,28 @@ curl -s http://127.0.0.1:8000/hybrid -H 'Content-Type: application/json' \
 Set run to the JSON boolean true only for a live cloud query. This can start the SQL warehouse and consume credits. Check the warehouse after testing. Normal requests leave shutdown to the user or warehouse idle timeout. The executed_sql flag distinguishes live results from previews. Questions are limited to 400 characters. Unknown fields and invalid inputs return 422. A busy worker returns 429 with Retry-After. Dependency errors may return 502, 503 or 504. Use X-Request-ID to correlate responses with request logs. The API logs routes, status and timing without recording question bodies. Keep responses private.
 
 This is an unauthenticated loopback development server. Keep it on 127.0.0.1. Local clients can invoke queries with your Databricks permissions. Do not expose it through a public tunnel. One heavy request runs at a time, and the embedding model and Chroma handle are reused. Restart after swapping models or rebuilding the index.
+
+## Phase 8 — Streamlit dashboard
+
+The overview uses the included aggregate snapshot and works without Databricks or a local model. For the interactive tools, complete Phase 7 and start FastAPI on port 8000. In another terminal, from this directory:
+
+```sh
+source local/embed-env/bin/activate
+python -m pip install -r requirements-ui.txt
+python -m streamlit run dashboard.py --server.address 127.0.0.1 --server.port 8501
+```
+
+Open [CommerceMind](http://127.0.0.1:8501). Both services are local and unauthenticated. Do not expose either port publicly. Stop a foreground process with Ctrl+C.
+
+| Screen | What happens |
+|---|---|
+| Overview | Choose a purchase year and switch between sales and orders. The historical totals include all statuses. The snapshot includes partial years in 2016 and 2018. Very low final months reflect incomplete coverage. |
+| Ask CommerceMind | Send questions to /ask. Expand the Portuguese sources for review answers. The last eight exchanges stay in the session. Each prompt is independent. Live SQL defaults off. |
+| Customer insights | Compare low-rating percentages in the saved 2017 validation example. Preview or run a new /hybrid question separately. Examples are not a ranking of complaint frequencies. |
+| Review search | Search /reviews/search by topic and rating. Similarity is not a probability. |
+| SQL explorer | Preview /analytics SQL locally or submit a live request. The planner runs again for a live request and can produce a different query. |
+| System health | Inspect /health without starting cloud compute. |
+
+The chat toggle stays active while on that screen. Run on Databricks and live chat requests can consume credits. Check the warehouse after use. Raw feedback can contain personal data. Avoid sharing screenshots of individual reviews.
+
+To rebuild dashboard_snapshot.json run `python3 dashboard_data.py` with the original files in local/olist. It checks total sales, order and review counts against gold_counts.json. Amounts in the JSON are integer cents. Run `python -m unittest` in the UI environment. The browser smoke test covered all six screens including local search, cited chat, the year selector and both SQL previews.

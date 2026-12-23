@@ -2,6 +2,12 @@
 
 Explore Brazilian e-commerce orders in SQL and search Portuguese customer reviews with English questions. This portfolio project uses AWS S3, Databricks, PySpark, Delta Lake and a local multilingual search model.
 
+## Streamlit dashboard
+
+![CommerceMind overview with monthly sales and top product categories](docs/overview.png)
+
+The [dashboard](dashboard.py) combines a historical Olist overview with FastAPI chat, review search, category insights, SQL preview and system health. The overview uses saved aggregates. Cloud analytics are opt-in. Follow the [launch guide](RUNBOOK.md#phase-8--streamlit-dashboard).
+
 ## Local API
 
 [FastAPI](api.py) exposes the agent through five routes. After [setup](RUNBOOK.md#phase-7--local-fastapi-backend), open [interactive API docs](http://127.0.0.1:8000/docs). Try a review question locally or preview a SQL request before enabling cloud compute.
@@ -120,6 +126,6 @@ Both runs should report three orders, 4,600 delivered cents and one rejected inp
 
 ## Scope and data use
 
-This is a manually triggered historical snapshot. The cloud loaders create missing tables and validate existing ones. The permanent AWS role integration remains unresolved. The working ingestion path uses an expiring S3 link. Automated incremental updates and a web chat interface are future work.
+This is a manually triggered historical snapshot. The cloud loaders create missing tables and validate existing ones. The permanent AWS role integration remains unresolved. The working ingestion path uses an expiring S3 link. Automated incremental updates remain future work.
 
 Source data comes from the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce). Follow its license terms. Original records, local model weights, embeddings and credentials are excluded from Git. The small orders.csv file is synthetic.
