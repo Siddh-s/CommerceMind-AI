@@ -258,3 +258,28 @@ Open [CommerceMind](http://127.0.0.1:8501). Both services are local and unauthen
 The chat toggle stays active while on that screen. Run on Databricks and live chat requests can consume credits. Check the warehouse after use. Raw feedback can contain personal data. Avoid sharing screenshots of individual reviews.
 
 To rebuild dashboard_snapshot.json run `python3 dashboard_data.py` with the original files in local/olist. It checks total sales, order and review counts against gold_counts.json. Amounts in the JSON are integer cents. Run `python -m unittest` in the UI environment. The browser smoke test covered all six screens including local search, cited chat, the year selector and both SQL previews.
+
+## Phase 9 — AI evaluation and monitoring
+
+Start FastAPI and Streamlit as above. Open **AI monitoring**. Choose App for ordinary requests or Benchmark for calls marked with the X-CommerceMind-Eval header set to 1. Choose 24 hours, 7 days or 30 days and refresh. A 422 from the deliberate unsafe question is expected in benchmark traffic.
+
+**Operational checks.** GET /metrics?hours=24&benchmark=false reads a local SQLite file. Only /ask, /analytics, /hybrid and /reviews/search are counted. The API stores UTC time, endpoint, route, HTTP status, elapsed milliseconds, traffic group, successful SQL execution flag and evidence count. It does not store question bodies, raw SQL or review text in the metrics database. Old rows are pruned on the next write after 30 days. Health polling does not inflate the counts. A restart preserves the measurements. Traffic labels are for convenience, not access control.
+
+Median and p95 use nearest-rank request times across the selected traffic, including failures and cold starts. Empty evidence counts successful searches or generated responses with no sources. A zero can be appropriate for unrelated questions. The screen warns about server errors and p95 over 60 seconds. These are on-screen warnings, not external notifications.
+
+**Repeat the benchmark.** With Ollama, ChromaDB and FastAPI running, use the project environment:
+
+```sh
+python evaluate.py
+python -m unittest
+```
+
+Four SQL previews are compared with the saved Phase 5 queries, ignoring whitespace. Exact matches do not test fresh warehouse results. The other HTTP tests cover four top-three review searches, three RAG questions, one hybrid preview, an unrelated search and a rejected write request. No test sets run to true. The router is also tested directly on 13 standard and 12 alternate questions. The alternate set initially matched 9/12. After fixes for share, grossing and went wrong, the same questions passed 12/12. These are regression cases rather than unseen evaluation data.
+
+**Grade the text privately.** The benchmark saves the latest responses in local/evaluation/run.json. These files can contain personal information. Keep them local and remove them when no longer needed. Copy labels_template.json in that folder to labels.json. Compare each search result to its question and each English finding to its own Portuguese citation. Set each zero-based searchN_J or ragN_J key to true or false, keeping the run fingerprint unchanged. A relevant search result addresses the topic. Mark a finding false if any material claim is unsupported. Missing search slots count as misses. Run:
+
+```sh
+python evaluate.py --grade
+```
+
+The dashboard reads local/evaluation/report.json, falling back to evaluation_snapshot.json on a new checkout. Scores are [passed, total]. New responses invalidate old labels. A text hash verifies identity, not meaning. The published text grades came from assistant review, not independent human annotation. The small sample does not provide an overall hallucination rate. Live conversations are never automatically graded.

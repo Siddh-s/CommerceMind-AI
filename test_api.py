@@ -14,12 +14,16 @@ QUESTION="What are the top 3 categories by sales in 2017 and what did customers 
 
 class ApiTests(unittest.TestCase):
     def setUp(self):
+        import tempfile
+        from pathlib import Path
+        folder = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(patch('monitoring.DB',Path(folder)/'metrics.db'))
         self.client=TestClient(api.app)
         self.addCleanup(self.client.close)
 
     def test_docs(self):
         paths=self.client.get('/openapi.json').json()['paths']
-        self.assertEqual(set(paths),{'/ask','/analytics','/hybrid','/reviews/search','/health'})
+        self.assertEqual(set(paths),{'/metrics','/ask','/analytics','/hybrid','/reviews/search','/health'})
 
     @patch('api.urlopen',side_effect=OSError('private'))
     def test_degraded_health(self,_):
@@ -69,3 +73,12 @@ class ApiTests(unittest.TestCase):
         r=self.client.post('/reviews/search',json=dict(question='late delivery',stars=2,limit=3))
         self.assertEqual(r.json(),{'sources':[]})
         retrieve.assert_called_once_with(['late delivery'],2,3)
+
+    def test_benchmark_metrics(self):
+        self.client.post('/ask',json={'question':QUESTION},headers={'X-CommerceMind-Eval':'1'})
+        self.assertEqual(self.client.get('/metrics').json()['requests'],0)
+        r=self.client.get('/metrics?benchmark=true').json()
+        self.assertEqual(r['by_route'],{'hybrid':1})
+        self.assertEqual(r['sql_runs'],0)
+        self.assertNotIn(QUESTION,str(r))
+        self.assertEqual(self.client.get('/metrics?hours=721').status_code,422)

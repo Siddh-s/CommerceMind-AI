@@ -16,6 +16,9 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+import monitoring
+from starlette.concurrency import run_in_threadpool
+from fastapi import Query
 import agent
 import rag
 
@@ -76,7 +79,20 @@ class Matches(BaseModel):
 async def trace(request: Request, call_next):
     started = time.monotonic()
     rid = uuid4().hex
-    response = await call_next(request)
+    status = 500
+    try:
+        response = await call_next(request)
+        status = response.status_code
+    finally:
+        endpoint = getattr(request.scope.get("route"), "path", "")
+        if endpoint in monitoring.PATHS:
+            try:
+                await run_in_threadpool(monitoring.record, endpoint, status,
+                    (time.monotonic()-started)*1000, request.headers.get("X-CommerceMind-Eval")=="1",
+                    getattr(request.state,"mode","unknown"),getattr(request.state,"sources",None),
+                    getattr(request.state,"executed",False))
+            except Exception:
+                log.warning("Measurement unavailable for %s",rid)
     response.headers["X-Request-ID"] = rid
     response.headers["Cache-Control"] = "no-store"
     route = getattr(request.scope.get("route"), "path", "other")
@@ -133,36 +149,52 @@ def health():
                 checks=checks,busy=slot.locked(),databricks="not_checked")
 
 
-def dispatch(body, expected=None):
+def dispatch(request, body, expected=None):
     with worker():
         mode = agent.route(body.question)
+        request.state.mode = mode
         if expected and mode != expected:
             raise HTTPException(422,f"Question routed to {mode}. Use /ask or revise the question.")
         result = agent.ask(body.question,run=body.run)
         result["executed_sql"] = "rows" in result or "categories" in result
-        return Result.model_validate(result)
+        validated = Result.model_validate(result)
+        request.state.executed = validated.executed_sql
+        if validated.findings is not None:
+            request.state.sources = len(validated.findings)
+        if validated.categories is not None:
+            request.state.sources = sum(len(c.findings) for c in validated.categories)
+        return validated
 
 
 @app.post("/ask",response_model=Result,response_model_exclude_unset=True)
-def ask(body: Question):
+def ask(request: Request, body: Question):
     """Route to review RAG, SQL or combined analysis. Review answers run locally."""
-    return dispatch(body)
+    return dispatch(request, body)
 
 
 @app.post("/analytics",response_model=Result,response_model_exclude_unset=True)
-def analytics(body: Question):
+def analytics(request: Request, body: Question):
     """Preview SQL or execute a supported Gold aggregate."""
-    return dispatch(body,"sql")
+    return dispatch(request, body,"sql")
 
 
 @app.post("/hybrid",response_model=Result,response_model_exclude_unset=True)
-def hybrid(body: Question):
+def hybrid(request: Request, body: Question):
     """Rank top categories by sales and retrieve low-rated feedback when run is true."""
-    return dispatch(body,"hybrid")
+    return dispatch(request, body,"hybrid")
 
 
 @app.post("/reviews/search",response_model=Matches,response_model_exclude_unset=True)
-def review_search(body: ReviewQuery):
+def review_search(request: Request, body: ReviewQuery):
     """Search Portuguese texts by meaning without generating a summary."""
     with worker():
-        return Matches(sources=next(rag.retrieve([body.question],body.stars,body.limit)))
+        request.state.mode = "search"
+        result = Matches(sources=next(rag.retrieve([body.question],body.stars,body.limit)))
+        request.state.sources = len(result.sources)
+        return result
+
+
+@app.get("/metrics")
+def metrics(hours: int = Query(24,ge=1,le=720), benchmark: bool = False):
+    """Recent operational metrics. Excludes health checks and dashboard polling."""
+    return monitoring.summary(hours,benchmark)

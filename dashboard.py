@@ -121,7 +121,7 @@ def render(r):
             st.code(r['sql'],language='sql')
 
 
-pages={'Overview':'dashboard','Ask CommerceMind':'forum','Customer insights':'groups','Review search':'search','SQL explorer':'terminal','System health':'monitor_heart'}
+pages={'Overview':'dashboard','Ask CommerceMind':'forum','Customer insights':'groups','Review search':'search','SQL explorer':'terminal','AI monitoring':'query_stats','System health':'monitor_heart'}
 state=st.session_state
 state.setdefault('page','Overview')
 state.setdefault('history',[])
@@ -178,6 +178,65 @@ if page=='Overview':
     if st.button('Ask about sales and complaints',icon=':material/arrow_forward:'):
         state.page='Customer insights'
         st.rerun()
+
+elif page=='AI monitoring':
+    title('TOOLS','AI monitoring','Compare the latest evaluation with recent API activity on this Mac.')
+    report_file=Path('local/evaluation/report.json')
+    if not report_file.exists():
+        report_file=Path('evaluation_snapshot.json')
+    if report_file.exists():
+        report=json.loads(report_file.read_text())
+        checks=report['checks']
+        st.subheader('Evaluation · '+report['timestamp'][:10])
+        scores=[]
+        for key,label,caption,color in [
+            ('routing','Correct route','Fixed question set',teal),
+            ('sql_exact','SQL match','Prior verified SQL',blue),
+            ('precision_at_3','Relevant results','Top 3 per search',gold),
+            ('supported_findings','Supported findings','Compared with source',teal)]:
+            pair=checks.get(key)
+            scores.append((label,f'{pair[0]} / {pair[1]}' if pair else 'Pending',caption,color))
+        cards(scores)
+        st.caption('Small regression sample. Relevance and support require separate grading. SQL is previewed locally.')
+        if 'paraphrase_routing' in checks:
+            good,total=checks['paraphrase_routing']
+            st.caption(f'Alternate wording · {good} of {total} routes matched. This checks tool selection only.')
+            if report.get('route_misses'):
+                with st.expander('Routing mismatches'):
+                    st.dataframe(report['route_misses'],hide_index=True)
+        if report['failed_cases']:
+            st.warning('Unexpected HTTP results for '+', '.join(report['failed_cases']))
+        with st.expander('Evidence checks and benchmark timing'):
+            st.json(checks)
+            st.dataframe([{'Test':k,'Elapsed (ms)':v} for k,v in report['timings_ms'].items()],hide_index=True,width='stretch')
+    else:
+        st.info('Run python evaluate.py to create a local report.')
+    st.divider()
+    st.subheader('API activity')
+    a,b,c=st.columns([2,2,1])
+    stream=a.segmented_control('Traffic',['App','Benchmark'],default='App')
+    hours=b.selectbox('Time window',[24,168,720],format_func=lambda h:f'Last {h//24} days' if h>24 else 'Last 24 hours')
+    c.button('Refresh',icon=':material/refresh:')
+    try:
+        m=request(f"/metrics?hours={hours}&benchmark={str(stream=='Benchmark').lower()}")
+    except RuntimeError as e:
+        st.warning(str(e))
+    else:
+        if not m['requests']:
+            st.info('No requests in this window. Switch traffic or ask a question.')
+        else:
+            cards([('Requests',m['requests'],f"{m['sql_runs']} SQL executions",teal),
+                   ('Median time',f"{m['p50_ms']/1000:.2f}s",'Half finished by this time',blue),
+                   ('95th percentile',f"{m['p95_ms']/1000:.2f}s",'Includes model loading',gold),
+                   ('Server errors',m['server_errors'],f"{m['client_errors']} client errors",rose)])
+            st.caption(f"{m['empty_evidence']} responses with no evidence · Health checks excluded · Latest 20 requests below")
+            if m['server_errors']:
+                st.warning('Server failures detected. Check System health and the FastAPI log.')
+            if m['p95_ms']>60000:
+                st.warning('Some requests took over a minute. Check local model load and warehouse startup.')
+            recent=pd.DataFrame(m['recent'])
+            recent['ts']=pd.to_datetime(recent.ts,unit='s',utc=True).dt.strftime('%b %d · %H:%M:%S')
+            st.dataframe(recent[['ts','mode','endpoint','status','ms','sources']].rename(columns={'ts':'Time (UTC)'}),hide_index=True,width='stretch')
 
 elif page=='System health':
     title('TOOLS','System health','Local dependency checks do not start cloud compute.')

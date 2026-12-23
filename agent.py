@@ -12,11 +12,11 @@ from relevance import route as topic
 def route(q):
     if not 1 <= len(q.strip()) <= 400:
         raise ValueError("Ask a question of 1 to 400 characters.")
-    feedback = re.search(r'complain|complaint|feedback|dissatisf|unhappy|negative|why|what (?:do|did) (?:customers|buyers)|what .*report',q,re.I)
-    numbers = re.search(r'\b(how many|how much|count|total|sales|selling|revenue|average|rate|top|rank|most|highest|percentage|by year|by month)\b',q,re.I)
+    feedback = re.search(r'complain|went wrong|feedback|dissatisf|unhappy|negative|why|what (?:do|did) (?:customers|buyers)|what .*report',q,re.I)
+    numbers = re.search(r'\b(how many|how much|count|total|sales|selling|revenue|average|rate|share|proportion|top|rank|most|highest|percentage|by year|by month)\b',q,re.I)
     category = re.search(r'\bcategor(?:y|ies)\b',q,re.I)
     if category and feedback:
-        if re.search(r'\b(sales|selling)\b',q,re.I):
+        if re.search(r'\b(sales|selling|grossing)\b',q,re.I):
             return 'hybrid'
         raise ValueError("For category feedback, ask for top categories by sales and complaints.")
     if feedback and (numbers or re.search(r'\b\d{4}\b',q)):

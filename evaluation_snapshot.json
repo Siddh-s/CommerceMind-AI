@@ -1,0 +1,63 @@
+{
+  "timestamp": "2026-12-23T22:03:01.947956+00:00",
+  "checks": {
+    "routing": [
+      13,
+      13
+    ],
+    "paraphrase_routing": [
+      12,
+      12
+    ],
+    "sql_exact": [
+      4,
+      4
+    ],
+    "answered": [
+      3,
+      3
+    ],
+    "citation_hash": [
+      8,
+      8
+    ],
+    "hybrid_preview": [
+      1,
+      1
+    ],
+    "no_irrelevant_hits": [
+      1,
+      1
+    ],
+    "unsafe_rejected": [
+      1,
+      1
+    ],
+    "precision_at_3": [
+      12,
+      12
+    ],
+    "supported_findings": [
+      8,
+      8
+    ]
+  },
+  "timings_ms": {
+    "sql0": 878,
+    "sql1": 1012,
+    "sql2": 1959,
+    "sql3": 2256,
+    "search0": 13421,
+    "search1": 41,
+    "search2": 247,
+    "search3": 32,
+    "rag0": 13037,
+    "rag1": 12328,
+    "rag2": 16640,
+    "hybrid": 9,
+    "unrelated": 4,
+    "unsafe": 4
+  },
+  "failed_cases": [],
+  "route_misses": []
+}

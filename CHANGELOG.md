@@ -1,5 +1,11 @@
 # CommerceMind AI change history
 
+## Phase 9 — Evaluation and monitoring
+
+- Added a local benchmark, separate citation and relevance grading, and an aggregate results snapshot. Three alternate phrasings exposed routing errors, now covered by regression tests.
+- Added persistent request metrics and a Streamlit monitoring screen with timing, error and evidence checks. Raw review evidence stays local.
+- [Run the checks and interpret results](RUNBOOK.md#phase-9--ai-evaluation-and-monitoring).
+
 ## Phase 8 — Streamlit dashboard
 
 - Added six screens, connected all five FastAPI endpoints and separated historical reporting from optional live Databricks calls.

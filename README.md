@@ -8,9 +8,15 @@ Explore Brazilian e-commerce orders in SQL and search Portuguese customer review
 
 The [dashboard](dashboard.py) combines a historical Olist overview with FastAPI chat, review search, category insights, SQL preview and system health. The overview uses saved aggregates. Cloud analytics are opt-in. Follow the [launch guide](RUNBOOK.md#phase-8--streamlit-dashboard).
 
+## Evaluation and monitoring
+
+The **AI monitoring** screen separates ordinary requests from benchmarks. It shows response times, failed requests, empty evidence and local evaluation results. See [the latest aggregate snapshot](evaluation_snapshot.json), [evaluation script](evaluate.py) and [grading guide](RUNBOOK.md#phase-9--ai-evaluation-and-monitoring).
+
+Four SQL previews matched earlier verified SQL. In a small assistant-reviewed sample, 12 of 12 search results were relevant and 8 of 8 findings were supported by their quotes. Alternate phrasing initially caused three routing errors in 12 cases. All 12 passed after tuning on those cases. These figures describe a regression suite, not accuracy on new questions.
+
 ## Local API
 
-[FastAPI](api.py) exposes the agent through five routes. After [setup](RUNBOOK.md#phase-7--local-fastapi-backend), open [interactive API docs](http://127.0.0.1:8000/docs). Try a review question locally or preview a SQL request before enabling cloud compute.
+[FastAPI](api.py) exposes the agent through six routes. After [setup](RUNBOOK.md#phase-7--local-fastapi-backend), open [interactive API docs](http://127.0.0.1:8000/docs). Try a review question locally or preview a SQL request before enabling cloud compute.
 
 ```sh
 curl -s http://127.0.0.1:8000/ask -H 'Content-Type: application/json' \
