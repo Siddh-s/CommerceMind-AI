@@ -121,7 +121,11 @@ def warehouse():
 
 
 def execute(q,choice,warehouse_id):
-    sql=compile_sql(q,choice)
+    return _execute_compiled(compile_sql(q,choice),warehouse_id)
+
+
+def _execute_compiled(sql,warehouse_id):
+    """Internal transport for approved compilers only."""
     payload=dict(warehouse_id=warehouse_id,statement=sql,wait_timeout="50s",
                  on_wait_timeout="CANCEL",row_limit=50)
     r=db('api','post','/api/2.0/sql/statements','--json',json.dumps(payload))

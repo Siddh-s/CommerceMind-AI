@@ -2,7 +2,15 @@
 
 Explore Brazilian e-commerce orders in SQL and search Portuguese customer reviews with English questions. This portfolio project uses AWS S3, Databricks, PySpark, Delta Lake and a local multilingual search model.
 
-**Example question** — “Why are customers complaining about delivery?” Start with delivery times in the order table. Search review text for late deliveries, then use the order ID to check what happened. The SQL and search steps currently run separately.
+## Which high-selling categories drew complaints?
+
+[One CLI](agent.py) routes questions to SQL, review search, or a combined analysis. With the [Phase 6 setup](RUNBOOK.md#phase-6--hybrid-review-and-sales-agent), try this live query:
+
+```sh
+python agent.py "What are the top 3 categories by sales in 2017 and what did customers complain about?" --run
+```
+
+In the [checked 2017 example](hybrid_validation.json), bed, bath and table led with R$498,440.43 in merchandise sales. Of 4,426 reviews linked to orders containing just that category, 703 were rated one or two stars (15.88%). Examples included late deliveries and incorrect items. The CLI shows Portuguese sources beside the English summaries. Omit --run to preview SQL without starting compute.
 
 ## How the data moves
 
@@ -27,6 +35,9 @@ flowchart TD
     K --> L[Local semantic search with rating filters]
     L --> M[Ollama · Qwen3 4B]
     M --> N[English findings with Portuguese citations]
+    T --> O[Category analysis]
+    T -->|Eligible review IDs| K
+    N --> O
 ```
 
 ## Results from the Olist snapshot

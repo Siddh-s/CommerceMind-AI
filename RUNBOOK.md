@@ -175,3 +175,22 @@ Supported measures include merchandise sales, payments, orders, distinct buyers,
 Ask one question at a time. Unsupported filters, comparisons and complex requests can be rejected or misunderstood. Inspect SQL before relying on the output. This tool cannot calculate profit or net revenue. For written feedback use rag.py separately.
 
 To reproduce four live checks with the original CSVs under local/olist, run `python3 validate_gold_qa.py`. This consumes compute and updates gold_qa_validation.json. The reference code aggregates the source files independently, using decimal arithmetic for money. Do not disable Python assertions during validation.
+
+## Phase 6 — Hybrid review and sales agent
+
+Activate the local embedding environment, start Ollama with qwen3:4b available and use the existing Chroma collection. Live analytics also need the Phase 5 warehouse and SELECT access to workspace.commercemind.ai_review_documents. Use the same Olist snapshot throughout.
+
+```sh
+source local/embed-env/bin/activate
+python agent.py "How many orders were placed in 2018?"
+python agent.py "What damage did customers report?"
+python agent.py "What are the top 3 categories by sales in 2017 and what did customers complain about?" --run
+```
+
+**Routing.** The CLI uses explicit rules. Numeric questions go to the Phase 5 Ollama planner and restricted SQL compiler. Feedback questions use local RAG. Category sales plus complaints use a fixed extension of the Gold category ranking. Use a single purchase year or omit it. Ask for one to five categories, with three as the default. Complex filters and other mixed questions can be misunderstood or rejected. Only use the documented question patterns.
+
+**Execution.** Without --run the two SQL routes preview SQL. The reviews route runs locally. Live hybrid requests make one bounded Databricks query and ask local Qwen3 to summarize each category separately. Live commands may start compute and leave it running until stopped or idle timeout. Use --json for structured output. Keep the output private because quotes may contain personal details.
+
+**How the evidence is selected.** Sales include all items across order statuses, excluding freight. Calculate the ranking before any review join. Match reviews to orders with a single category, including multiple items of that category. Count all eligible ratings, even without comments. Divide the number rated one or two by all these reviews. Match written feedback on both order ID and review ID. Search only the returned text IDs in ChromaDB and attach an eligible document ID to each quote. Repeated wording contributes one search candidate. Look up document_id in ai_review_documents to inspect the order. A single-category order can still include several products or sellers.
+
+**Checks and limitations.** Run `python3 -m unittest` locally. Run `python check_hybrid.py` to repeat the paid live comparison with local CSVs. The checker verifies the ranking, totals, rating counts, averages, eligible text counts and source links. It does not test whether every English paraphrase is accurate. An observed paraphrase added an unsupported wrong-item detail to a refund report. Review the original text. Search hits illustrate issues and do not establish frequency or causes.

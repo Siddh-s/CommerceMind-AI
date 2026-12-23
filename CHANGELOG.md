@@ -1,5 +1,10 @@
 # CommerceMind AI change history
 
+## Phase 6 — Hybrid agent
+
+- Combined SQL, review retrieval and category-specific evidence in one CLI. Keep sales separate from review joins and exclude mixed-category orders from satisfaction measures.
+- Checked three categories and nine citations against the original files. Only aggregate results are published. See the [runbook](RUNBOOK.md#phase-6--hybrid-review-and-sales-agent) for the scope of the checks.
+
 ## Phase 5 — Constrained text-to-SQL
 
 - Added a local Qwen3 question planner, SQL preview, bounded read-only Databricks execution and JSON results.

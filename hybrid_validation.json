@@ -1,0 +1,35 @@
+{
+  "question": "What are the top 3 categories by sales in 2017 and what did customers complain about?",
+  "results": [
+    {
+      "category_group": "bed_bath_table",
+      "merchandise_brl": "498440.43",
+      "reviews": "4426",
+      "low_reviews": "703",
+      "mean_rating": "4.0",
+      "low_pct": 15.88,
+      "written_low_reviews": 514,
+      "citations_checked": 3
+    },
+    {
+      "category_group": "watches_gifts",
+      "merchandise_brl": "492794.50",
+      "reviews": "2097",
+      "low_reviews": "277",
+      "mean_rating": "4.14",
+      "low_pct": 13.21,
+      "written_low_reviews": 208,
+      "citations_checked": 3
+    },
+    {
+      "category_group": "health_beauty",
+      "merchandise_brl": "481755.71",
+      "reviews": "3383",
+      "low_reviews": "413",
+      "mean_rating": "4.19",
+      "low_pct": 12.21,
+      "written_low_reviews": 303,
+      "citations_checked": 3
+    }
+  ]
+}
