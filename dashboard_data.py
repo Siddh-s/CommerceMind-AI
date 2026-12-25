@@ -3,10 +3,10 @@ from collections import Counter,defaultdict
 from decimal import Decimal
 import json
 from pathlib import Path
-from validate_gold_qa import rows
 
 
 def build():
+    from validate_gold_qa import rows
     months={r['order_id']:r['order_purchase_timestamp'][:7] for r in rows('olist_orders_dataset.csv')}
     labels={r['product_category_name']:r['product_category_name_english'] for r in rows('product_category_name_translation.csv')}
     products={r['product_id']:r['product_category_name'] for r in rows('olist_products_dataset.csv')}

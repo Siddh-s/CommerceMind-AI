@@ -1,5 +1,9 @@
 # CommerceMind AI change history
 
+## Phase 10 — Community Cloud demo
+
+Added a separate six-page public app, offline review examples, SQLite queries and tests. The full agent remains local.
+
 ## Phase 9 — Evaluation and monitoring
 
 - Added a local benchmark, separate citation and relevance grading, and an aggregate results snapshot. Three alternate phrasings exposed routing errors, now covered by regression tests.

@@ -1,5 +1,11 @@
 # CommerceMind AI
 
+## Free Community Cloud demo
+
+Run `streamlit run streamlit_app.py` after installing `requirements.txt`. Visitors explore saved Olist totals and evaluation results. Supported questions select predefined SQL queries that run in memory with SQLite. Review search uses eight fictional reviews and similarity scores computed in advance by the multilingual model. Rebuild the scores locally with `build_demo_search.py` in the embedding environment.
+
+The public demo makes no calls to AWS, Databricks, FastAPI or Ollama. The full hybrid agent runs locally via `dashboard.py`. See [deployment instructions](RUNBOOK.md).
+
 Explore Brazilian e-commerce orders in SQL and search Portuguese customer reviews with English questions. This portfolio project uses AWS S3, Databricks, PySpark, Delta Lake and a local multilingual search model.
 
 ## Streamlit dashboard

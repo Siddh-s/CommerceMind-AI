@@ -19,3 +19,5 @@ local/
 !orders.csv
 .databrickscfg
 credentials
+
+.streamlit/secrets.toml

@@ -1,5 +1,12 @@
 # CommerceMind AI setup and operation
 
+## Phase 10 — Streamlit Community Cloud
+
+1. Test with `python -m pip install -r requirements.txt` in a clean Python 3.13 environment and `streamlit run streamlit_app.py --server.address 127.0.0.1`.
+2. In Community Cloud select public GitHub repository `Siddh-s/CommerceMind-AI`, branch `main`, file `streamlit_app.py`. Leave secrets empty and click Deploy.
+3. Open the public URL in a signed-out browser. Check Overview, ask for average rating by year and try a sample review search.
+4. Updates to main refresh the app. Review aggregate snapshots before committing. Keep credentials, raw reviews and model files local. For the private dashboard always bind to 127.0.0.1.
+
 ## Local demo
 
 Run from this folder with Python 3.10+ and a modern SQLite build.
