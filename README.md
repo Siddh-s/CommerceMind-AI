@@ -1,5 +1,7 @@
 # CommerceMind AI
 
+[**Open the live CommerceMind AI demo ↗**](https://siddh-s-commercemind-ai-streamlit-app-ivu5fn.streamlit.app/)
+
 ## Free Community Cloud demo
 
 Run `streamlit run streamlit_app.py` after installing `requirements.txt`. Visitors explore saved Olist totals and evaluation results. Supported questions select predefined SQL queries that run in memory with SQLite. Review search uses eight fictional reviews and similarity scores computed in advance by the multilingual model. Rebuild the scores locally with `build_demo_search.py` in the embedding environment.
